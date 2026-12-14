@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+**/build/
+**/.gradle/
+*.user
+*.suo
+*.pdb
+*.log
+.env
+secrets.*
