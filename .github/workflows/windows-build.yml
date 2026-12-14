@@ -1,0 +1,35 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ParisCommuneRemote/**"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Restore
+        run: dotnet restore ParisCommuneRemote/ParisCommuneRemote.sln
+      - name: Build
+        run: dotnet build ParisCommuneRemote/ParisCommuneRemote.sln --configuration Release --no-restore
+      - name: Publish Client
+        run: dotnet publish ParisCommuneRemote/src/ParisCommune.Client/ParisCommune.Client.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -o artifacts/Client
+      - name: Publish Desktop Agent
+        run: dotnet publish ParisCommuneRemote/src/ParisCommune.DesktopAgent/ParisCommune.DesktopAgent.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -o artifacts/DesktopAgent
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ParisCommuneRemote-Windows-x64
+          path: artifacts/**
+          if-no-files-found: error
